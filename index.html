@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Endometriosis — Simulador Anatómico Educativo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e14;
+  --bg2: #131520;
+  --panel: #1a1c2a;
+  --panel2: #1f2135;
+  --border: rgba(255,255,255,0.07);
+  --accent: #e8758a;
+  --accent2: #c45b72;
+  --accent3: #f5a3b3;
+  --text: #e8e6f0;
+  --text2: #9a96b0;
+  --text3: #6b677e;
+  --healthy: #f4a7b4;
+  --uterus: #e07090;
+  --endo: #c03050;
+  --lesion: #8b1a2a;
+  --inflam: rgba(220,80,60,0.45);
+  --adhes: rgba(200,180,160,0.5);
+  --cyst: #5a1020;
+  --tuba: #f0b8c0;
+  --ovary: #f2c8a0;
+  --cervix: #d87090;
+  --period: #d06070;
+  --success: #6ec6a0;
+  --radius: 12px;
+  --shadow: 0 8px 40px rgba(0,0,0,0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ─────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.logo-text h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.logo-text p {
+  font-size: 0.68rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.header-badges {
+  display: flex; gap: 8px; align-items: center;
+}
+.badge {
+  font-size: 0.68rem;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: var(--panel);
+}
+.badge.edu { border-color: rgba(110,198,160,0.3); color: var(--success); }
+
+/* ── LAYOUT ─────────────────────────────────────── */
+.app-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  flex: 1;
+  gap: 0;
+  height: calc(100vh - 65px);
+}
+
+/* ── LEFT PANEL ─────────────────────────────────── */
+.left-panel {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 20px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.panel-section-title {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.layer-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: 1px solid transparent;
+  margin-bottom: 4px;
+  gap: 8px;
+}
+.layer-toggle:hover { background: var(--panel2); }
+.layer-toggle.active { background: var(--panel); border-color: var(--border); }
+.layer-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.layer-name {
+  font-size: 0.82rem;
+  flex: 1;
+  color: var(--text2);
+}
+.layer-toggle.active .layer-name { color: var(--text); }
+.toggle-switch {
+  width: 32px; height: 18px;
+  background: var(--panel2);
+  border-radius: 9px;
+  position: relative;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.toggle-switch::after {
+  content: '';
+  width: 12px; height: 12px;
+  background: var(--text3);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: left 0.2s, background 0.2s;
+}
+.layer-toggle.active .toggle-switch { background: var(--accent2); border-color: var(--accent); }
+.layer-toggle.active .toggle-switch::after { left: 16px; background: #fff; }
+
+.mode-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mode-btn {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text2);
+  font-size: 0.82rem;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.mode-btn:hover { border-color: var(--accent); color: var(--text); }
+.mode-btn.active { background: linear-gradient(135deg,rgba(232,117,138,0.15),rgba(196,91,114,0.1)); border-color: var(--accent); color: var(--accent3); }
+
+.zoom-controls {
+  display: flex;
+  gap: 6px;
+}
+.zoom-btn {
+  flex: 1;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text2);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.zoom-btn:hover { border-color: var(--accent); color: var(--text); }
+.reset-btn {
+  width: 100%;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text3);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.reset-btn:hover { color: var(--text); }
+
+/* ── MAIN CANVAS ─────────────────────────────────── */
+.main-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 40%, #1c1828 0%, #0d0e14 70%);
+  overflow: hidden;
+}
+.canvas-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+}
+.canvas-area:active { cursor: grabbing; }
+
+.anatomy-svg-wrapper {
+  position: relative;
+  transform-origin: center center;
+  transition: transform 0.3s ease;
+  user-select: none;
+}
+
+#anatomy-svg {
+  width: 420px;
+  height: 500px;
+  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.6));
+}
+
+/* glow pulse for lesions */
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.6; r: 4px; }
+  50% { opacity: 1; r: 6px; }
+}
+@keyframes inflam-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.6; }
+}
+@keyframes adhes-grow {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.lesion-dot { animation: glow-pulse 2.5s ease-in-out infinite; }
+.inflam-zone { animation: inflam-pulse 3s ease-in-out infinite; }
+.adhes-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: adhes-grow 1.5s ease forwards; }
+
+/* tooltip */
+.anatomy-tooltip {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 10px 14px;
+  max-width: 200px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 50;
+  font-size: 0.78rem;
+}
+.anatomy-tooltip.visible { opacity: 1; transform: translateY(0); }
+.anatomy-tooltip strong { display: block; color: var(--accent3); font-size: 0.83rem; margin-bottom: 4px; }
+.anatomy-tooltip p { color: var(--text2); line-height: 1.5; }
+
+/* labels */
+.svg-label-group { cursor: pointer; }
+.svg-label-group:hover rect { fill: rgba(232,117,138,0.15); }
+
+/* ── TIMELINE ─────────────────────────────────────── */
+.timeline-bar {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.timeline-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  white-space: nowrap;
+  font-weight: 600;
+}
+.timeline-steps {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+}
+.tl-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  gap: 6px;
+}
+.tl-dot-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.tl-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border);
+  transition: background 0.4s;
+}
+.tl-line.filled { background: var(--accent); }
+.tl-dot {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--panel2);
+  border: 2px solid var(--text3);
+  flex-shrink: 0;
+  transition: all 0.3s;
+  position: relative;
+  z-index: 1;
+}
+.tl-step.active .tl-dot {
+  background: var(--accent);
+  border-color: var(--accent3);
+  box-shadow: 0 0 12px rgba(232,117,138,0.5);
+}
+.tl-step.done .tl-dot { background: var(--accent2); border-color: var(--accent); }
+.tl-step-name {
+  font-size: 0.63rem;
+  color: var(--text3);
+  text-align: center;
+  line-height: 1.3;
+  transition: color 0.3s;
+}
+.tl-step.active .tl-step-name { color: var(--accent3); font-weight: 600; }
+.tl-step.done .tl-step-name { color: var(--text2); }
+
+.tl-nav-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 0.8rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.tl-nav-btn:hover { border-color: var(--accent); color: var(--text); }
+.tl-nav-btn.primary { background: var(--accent2); border-color: var(--accent); color: #fff; }
+.tl-nav-btn.primary:hover { background: var(--accent); }
+
+/* ── RIGHT PANEL ─────────────────────────────────── */
+.right-panel {
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  padding: 20px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.info-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  animation: fadeInUp 0.4s ease;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.info-card h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: var(--accent3);
+  margin-bottom: 6px;
+}
+.info-card p {
+  font-size: 0.82rem;
+  color: var(--text2);
+  line-height: 1.65;
+}
+.stage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.stage-badge.healthy { background: rgba(110,198,160,0.15); color: var(--success); border: 1px solid rgba(110,198,160,0.3); }
+.stage-badge.mild { background: rgba(232,117,138,0.12); color: #f5a3b3; border: 1px solid rgba(232,117,138,0.2); }
+.stage-badge.moderate { background: rgba(220,100,60,0.12); color: #f0a080; border: 1px solid rgba(220,100,60,0.25); }
+.stage-badge.severe { background: rgba(139,26,42,0.2); color: #e07080; border: 1px solid rgba(139,26,42,0.4); }
+.stage-badge.advanced { background: rgba(90,16,32,0.3); color: #d06070; border: 1px solid rgba(90,16,32,0.5); }
+
+.indicators {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.indicator-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.indicator-label {
+  font-size: 0.75rem;
+  color: var(--text3);
+  width: 100px;
+  flex-shrink: 0;
+}
+.indicator-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--panel2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.indicator-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.indicator-fill.inflam { background: linear-gradient(90deg, #e05040, #f08060); }
+.indicator-fill.lesion { background: linear-gradient(90deg, var(--lesion), var(--accent2)); }
+.indicator-fill.adhes { background: linear-gradient(90deg, #a09080, #c8b8a0); }
+.indicator-fill.compro { background: linear-gradient(90deg, #8b1a2a, #c03050); }
+.indicator-val {
+  font-size: 0.72rem;
+  color: var(--text3);
+  width: 30px;
+  text-align: right;
+}
+
+.disclaimer-card {
+  background: rgba(232,117,138,0.06);
+  border: 1px solid rgba(232,117,138,0.15);
+  border-radius: var(--radius);
+  padding: 14px;
+  font-size: 0.75rem;
+  color: var(--text3);
+  line-height: 1.7;
+}
+.disclaimer-card strong { color: var(--accent3); display: block; margin-bottom: 6px; }
+
+.edu-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.edu-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.77rem;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.edu-bullet::before {
+  content: '◆';
+  color: var(--accent);
+  font-size: 0.55rem;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+/* ── COMPARE MODE ─────────────────────────────────── */
+.compare-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+.compare-overlay.show { display: flex; }
+.compare-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 2px;
+}
+.compare-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at 50% 50%, #1c1828 0%, #0d0e14 100%);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.compare-cell:hover { background: radial-gradient(ellipse at 50% 50%, #221830 0%, #110f1a 100%); }
+.compare-cell svg { width: 200px; height: 240px; }
+.compare-label {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text2);
+  text-align: center;
+}
+.compare-badge {
+  font-size: 0.65rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.close-compare {
+  position: absolute;
+  top: 16px; right: 16px;
+  z-index: 30;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-family: 'DM Sans', sans-serif;
+}
+.close-compare:hover { color: var(--text); }
+
+/* ── MOBILE ─────────────────────────────────────── */
+@media (max-width: 900px) {
+  .app-layout { grid-template-columns: 1fr; height: auto; }
+  .left-panel { display: none; }
+  .right-panel { border-left: none; border-top: 1px solid var(--border); }
+  .main-canvas { min-height: 60vh; }
+  .timeline-steps { overflow-x: auto; }
+  header { padding: 12px 16px; }
+  .header-badges { display: none; }
+  .logo-text p { display: none; }
+  .tl-step-name { display: none; }
+  .tl-dot { width: 18px; height: 18px; }
+  .tl-nav-btn { padding: 10px 14px; font-size: 0.85rem; }
+  .compare-grid { grid-template-columns: 1fr; overflow-y: auto; }
+  .compare-cell svg { width: 160px; height: 190px; }
+}
+
+/* ── SELECTED HIGHLIGHT ─────────────────────────── */
+.anatomy-part {
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.anatomy-part:hover { filter: brightness(1.25) drop-shadow(0 0 8px rgba(232,117,138,0.5)); }
+.anatomy-part.selected { filter: brightness(1.3) drop-shadow(0 0 12px rgba(232,117,138,0.7)); }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══════════════════════════════════════════════════════ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🫀</div>
+    <div class="logo-text">
+      <h1>EndoSim</h1>
+      <p>Simulador Anatómico Educativo</p>
+    </div>
+  </div>
+  <div class="header-badges">
+    <span class="badge edu">Uso Educativo</span>
+    <span class="badge">No reemplaza diagnóstico médico</span>
+  </div>
+</header>
+
+<div class="app-layout">
+
+  <!-- ══ LEFT PANEL ══════════════════════════════════════════════ -->
+  <aside class="left-panel">
+
+    <div>
+      <div class="panel-section-title">Capas Anatómicas</div>
+      <div id="layers-list"></div>
+    </div>
+
+    <div>
+      <div class="panel-section-title">Modo de Vista</div>
+      <div class="mode-btns">
+        <button class="mode-btn active" onclick="setMode('anatomia')" id="mode-anatomia">🔬 Exploración anatómica</button>
+        <button class="mode-btn" onclick="setMode('educativo')" id="mode-educativo">📚 Modo educativo</button>
+        <button class="mode-btn" onclick="toggleCompare()" id="mode-compare">⚖️ Comparar etapas</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-section-title">Zoom y Vista</div>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="doZoom(1.2)">＋</button>
+        <button class="zoom-btn" onclick="doZoom(0.83)">－</button>
+      </div>
+      <div style="margin-top:6px">
+        <button class="reset-btn" onclick="resetView()">↺ Restablecer vista</button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══ MAIN CANVAS ════════════════════════════════════════════ -->
+  <main class="main-canvas" id="main-canvas">
+    <div class="canvas-area" id="canvas-area">
+
+      <!-- ANATOMY SVG WRAPPER (draggable & zoomable) -->
+      <div class="anatomy-svg-wrapper" id="svg-wrapper">
+        <svg id="anatomy-svg" viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="bg-glow" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#1c1828"/>
+              <stop offset="100%" stop-color="#0d0e14"/>
+            </radialGradient>
+            <radialGradient id="uterus-grad" cx="50%" cy="40%">
+              <stop offset="0%" stop-color="#f0a0b8"/>
+              <stop offset="100%" stop-color="#c05070"/>
+            </radialGradient>
+            <radialGradient id="endo-grad" cx="50%" cy="50%">
+              <stop offset="0%" stop-color="#e06080"/>
+              <stop offset="100%" stop-color="#a03050"/>
+            </radialGradient>
+            <radialGradient id="ovary-grad" cx="40%" cy="35%">
+              <stop offset="0%" stop-color="#f8d8b8"/>
+              <stop offset="100%" stop-color="#d8a880"/>
+            </radialGradient>
+            <radialGradient id="cyst-grad" cx="35%" cy="30%">
+              <stop offset="0%" stop-color="#7a2030"/>
+              <stop offset="100%" stop-color="#3a0010"/>
+            </radialGradient>
+            <filter id="blur-soft">
+              <feGaussianBlur stdDeviation="3"/>
+            </filter>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- BACKGROUND subtle glow -->
+          <ellipse cx="210" cy="260" rx="160" ry="180" fill="url(#bg-glow)" opacity="0.5"/>
+
+          <!-- ── CERVIX ── -->
+          <g id="layer-cervix" class="anatomy-part" data-name="Cuello Uterino (Cérvix)" data-info="Parte inferior del útero que conecta con la vagina. Es una estructura cilíndrica que actúa como barrera protectora.">
+            <path d="M 185 360 Q 180 380 182 400 Q 210 412 238 400 Q 240 380 235 360 Z"
+              fill="#d87090" stroke="#b05070" stroke-width="1.5"/>
+            <ellipse cx="210" cy="362" rx="26" ry="8" fill="#c06080" opacity="0.8"/>
+          </g>
+
+          <!-- ── UTERUS BODY (miometrio) ── -->
+          <g id="layer-uterus" class="anatomy-part" data-name="Útero (Miometrio)" data-info="Órgano muscular principal del sistema reproductor femenino. El miometrio es su capa muscular, que permite las contracciones durante el parto y la menstruación.">
+            <path d="M 145 240 Q 130 200 145 170 Q 160 140 210 135 Q 260 140 275 170 Q 290 200 275 240
+                     Q 270 290 250 330 Q 235 355 210 360 Q 185 355 170 330 Q 150 290 145 240 Z"
+              fill="url(#uterus-grad)" stroke="#a05060" stroke-width="2"/>
+          </g>
+
+          <!-- ── ENDOMETRIUM ── -->
+          <g id="layer-endometrium" class="anatomy-part" data-name="Endometrio" data-info="Capa interna del útero. Cambia durante el ciclo menstrual: se engrosa para prepararse para un posible embarazo y se desprende si no hay fertilización.">
+            <path d="M 168 245 Q 158 210 170 185 Q 183 162 210 158 Q 237 162 250 185 Q 262 210 252 245
+                     Q 248 290 233 325 Q 223 345 210 348 Q 197 345 187 325 Q 172 290 168 245 Z"
+              fill="url(#endo-grad)" opacity="0.9"/>
+            <!-- cavity line -->
+            <path d="M 210 165 L 210 345" stroke="#f0a0b0" stroke-width="1.5" opacity="0.4" stroke-dasharray="3,4"/>
+          </g>
+
+          <!-- ── FALLOPIAN TUBES ── -->
+          <g id="layer-tubes">
+            <!-- Left tube -->
+            <g class="anatomy-part" data-name="Trompa de Falopio Izquierda" data-info="Conducto que comunica el ovario izquierdo con el útero. Transporta el óvulo hacia la cavidad uterina, donde puede ser fertilizado.">
+              <path d="M 145 195 Q 110 175 80 165 Q 60 160 50 155 Q 42 152 40 148"
+                fill="none" stroke="#f0b8c0" stroke-width="5" stroke-linecap="round"/>
+              <!-- fimbrie -->
+              <line x1="40" y1="148" x2="28" y2="140" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="40" y1="148" x2="30" y2="154" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="40" y1="148" x2="25" y2="148" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="40" y1="148" x2="32" y2="160" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- Right tube -->
+            <g class="anatomy-part" data-name="Trompa de Falopio Derecha" data-info="Conducto que comunica el ovario derecho con el útero. Tiene fimbrias en su extremo que ayudan a capturar el óvulo liberado durante la ovulación.">
+              <path d="M 275 195 Q 310 175 340 165 Q 360 160 370 155 Q 378 152 380 148"
+                fill="none" stroke="#f0b8c0" stroke-width="5" stroke-linecap="round"/>
+              <!-- fimbrie -->
+              <line x1="380" y1="148" x2="392" y2="140" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="380" y1="148" x2="390" y2="154" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="380" y1="148" x2="395" y2="148" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="380" y1="148" x2="388" y2="160" stroke="#f0b8c0" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- ── OVARIES ── -->
+          <g id="layer-ovaries">
+            <g class="anatomy-part" data-name="Ovario Izquierdo" data-info="Uno de los dos órganos que producen óvulos y hormonas sexuales femeninas (estrógeno y progesterona). Contiene los folículos ováricos donde maduran los óvulos.">
+              <ellipse cx="38" cy="168" rx="22" ry="16" fill="url(#ovary-grad)" stroke="#c09060" stroke-width="1.5"/>
+              <ellipse cx="32" cy="163" rx="6" ry="5" fill="rgba(255,220,180,0.4)"/>
+            </g>
+            <g class="anatomy-part" data-name="Ovario Derecho" data-info="Produce óvulos y hormonas sexuales. Libera un óvulo aproximadamente cada mes durante la ovulación. La endometriosis puede afectar los ovarios y formar endometriomas.">
+              <ellipse cx="382" cy="168" rx="22" ry="16" fill="url(#ovary-grad)" stroke="#c09060" stroke-width="1.5"/>
+              <ellipse cx="376" cy="163" rx="6" ry="5" fill="rgba(255,220,180,0.4)"/>
+            </g>
+          </g>
+
+          <!-- ── LIGAMENTS ── -->
+          <g id="layer-ligaments" opacity="0.5">
+            <path d="M 155 250 Q 100 280 80 320" fill="none" stroke="#c09080" stroke-width="2" stroke-dasharray="4,3"/>
+            <path d="M 265 250 Q 320 280 340 320" fill="none" stroke="#c09080" stroke-width="2" stroke-dasharray="4,3"/>
+            <path d="M 170 340 Q 130 380 120 420" fill="none" stroke="#c09080" stroke-width="2" stroke-dasharray="4,3"/>
+            <path d="M 250 340 Q 290 380 300 420" fill="none" stroke="#c09080" stroke-width="2" stroke-dasharray="4,3"/>
+          </g>
+
+          <!-- ── PERITONEUM ── -->
+          <g id="layer-peritoneum" opacity="0.25">
+            <ellipse cx="210" cy="300" rx="175" ry="170" fill="none" stroke="#c0a0b0" stroke-width="1.5" stroke-dasharray="6,4"/>
+          </g>
+
+          <!-- ══ LESION LAYERS (hidden by default, shown by stage) ══ -->
+
+          <!-- Stage 2: Initial lesions -->
+          <g id="lesions-s2" style="display:none">
+            <circle class="lesion-dot" cx="80" cy="200" r="4" fill="#8b2030" opacity="0.8"/>
+            <circle class="lesion-dot" cx="55" cy="180" r="3" fill="#7a1525" opacity="0.8" style="animation-delay:0.4s"/>
+            <circle class="lesion-dot" cx="340" cy="195" r="4" fill="#8b2030" opacity="0.7" style="animation-delay:0.8s"/>
+            <circle class="lesion-dot" cx="185" cy="142" r="3" fill="#7a1525" opacity="0.8" style="animation-delay:0.6s"/>
+            <circle class="lesion-dot" cx="230" cy="138" r="3.5" fill="#8b2030" opacity="0.75" style="animation-delay:1s"/>
+          </g>
+
+          <!-- Stage 2: Mild inflammation -->
+          <g id="inflam-s2" style="display:none">
+            <ellipse class="inflam-zone" cx="80" cy="200" rx="14" ry="10" fill="rgba(200,60,40,0.2)"/>
+            <ellipse class="inflam-zone" cx="340" cy="195" rx="12" ry="9" fill="rgba(200,60,40,0.18)" style="animation-delay:1s"/>
+          </g>
+
+          <!-- Stage 3: More lesions + inflammation -->
+          <g id="lesions-s3" style="display:none">
+            <circle cx="72" cy="210" r="5" fill="#8b1a2a" opacity="0.9"/>
+            <circle cx="55" cy="175" r="4" fill="#7a1020" opacity="0.85"/>
+            <circle cx="42" cy="158" r="3.5" fill="#8b1a2a" opacity="0.8"/>
+            <circle cx="345" cy="205" r="5" fill="#8b1a2a" opacity="0.85"/>
+            <circle cx="370" cy="185" r="4" fill="#7a1020" opacity="0.8"/>
+            <circle cx="175" cy="130" r="4.5" fill="#8b1a2a" opacity="0.9"/>
+            <circle cx="240" cy="128" r="4" fill="#7a1020" opacity="0.85"/>
+            <circle cx="155" cy="310" r="3.5" fill="#8b1a2a" opacity="0.75"/>
+          </g>
+
+          <!-- Stage 3: Stronger inflammation -->
+          <g id="inflam-s3" style="display:none">
+            <ellipse class="inflam-zone" cx="72" cy="210" rx="22" ry="16" fill="rgba(210,70,40,0.3)"/>
+            <ellipse class="inflam-zone" cx="345" cy="205" rx="20" ry="14" fill="rgba(210,70,40,0.28)" style="animation-delay:0.8s"/>
+            <ellipse class="inflam-zone" cx="175" cy="130" rx="16" ry="12" fill="rgba(210,70,40,0.25)" style="animation-delay:1.2s"/>
+          </g>
+
+          <!-- Stage 4: Adhesions + endometrioma -->
+          <g id="lesions-s4" style="display:none">
+            <!-- all s3 lesions darker -->
+            <circle cx="65" cy="210" r="6" fill="#6a1020" opacity="0.95"/>
+            <circle cx="48" cy="172" r="5" fill="#5a0815" opacity="0.9"/>
+            <circle cx="38" cy="152" r="4" fill="#6a1020" opacity="0.85"/>
+            <circle cx="348" cy="208" r="6" fill="#6a1020" opacity="0.9"/>
+            <circle cx="372" cy="183" r="4.5" fill="#5a0815" opacity="0.85"/>
+            <circle cx="175" cy="128" r="5" fill="#6a1020" opacity="0.95"/>
+            <circle cx="243" cy="126" r="4.5" fill="#5a0815" opacity="0.9"/>
+            <circle cx="152" cy="312" r="4.5" fill="#6a1020" opacity="0.8"/>
+            <circle cx="270" cy="308" r="4" fill="#6a1020" opacity="0.8"/>
+          </g>
+
+          <!-- Stage 4: Adhesion lines -->
+          <g id="adhes-s4" style="display:none">
+            <path class="adhes-line" d="M 145 220 Q 100 240 72 230" fill="none" stroke="rgba(200,180,160,0.55)" stroke-width="2.5" stroke-linecap="round" style="animation-delay:0.3s"/>
+            <path class="adhes-line" d="M 275 220 Q 320 235 348 228" fill="none" stroke="rgba(200,180,160,0.5)" stroke-width="2" stroke-linecap="round" style="animation-delay:0.6s"/>
+            <path class="adhes-line" d="M 160 350 Q 140 370 130 390" fill="none" stroke="rgba(200,180,160,0.45)" stroke-width="2" stroke-linecap="round" style="animation-delay:0.9s"/>
+          </g>
+
+          <!-- Stage 4: Endometrioma on left ovary -->
+          <g id="endometrioma-s4" style="display:none" class="anatomy-part" data-name="Endometrioma (Quiste Ovárico)" data-info="Quiste lleno de sangre antigua y tejido endometrial en el ovario. También llamado 'quiste de chocolate'. Puede afectar la función ovárica.">
+            <ellipse cx="38" cy="175" rx="16" ry="12" fill="url(#cyst-grad)" stroke="#5a0010" stroke-width="1.5" opacity="0.95"/>
+            <ellipse cx="33" cy="171" rx="5" ry="4" fill="rgba(120,20,30,0.4)"/>
+          </g>
+
+          <!-- Stage 5: Advanced -->
+          <g id="lesions-s5" style="display:none">
+            <circle cx="62" cy="212" r="7" fill="#4a0810" opacity="1"/>
+            <circle cx="44" cy="170" r="6" fill="#3a0408" opacity="0.95"/>
+            <circle cx="35" cy="150" r="5" fill="#4a0810" opacity="0.9"/>
+            <circle cx="350" cy="210" r="7" fill="#4a0810" opacity="0.95"/>
+            <circle cx="375" cy="180" r="5.5" fill="#3a0408" opacity="0.9"/>
+            <circle cx="178" cy="126" r="6" fill="#4a0810" opacity="1"/>
+            <circle cx="246" cy="124" r="5.5" fill="#3a0408" opacity="0.95"/>
+            <circle cx="150" cy="315" r="5.5" fill="#4a0810" opacity="0.85"/>
+            <circle cx="268" cy="312" r="5" fill="#4a0810" opacity="0.85"/>
+            <circle cx="210" cy="460" r="4" fill="#4a0810" opacity="0.8"/>
+            <circle cx="190" cy="440" r="3.5" fill="#4a0810" opacity="0.75"/>
+            <circle cx="230" cy="450" r="3.5" fill="#4a0810" opacity="0.75"/>
+          </g>
+
+          <!-- Stage 5: Heavy adhesions -->
+          <g id="adhes-s5" style="display:none">
+            <path class="adhes-line" d="M 145 210 Q 105 230 65 225" fill="none" stroke="rgba(200,180,155,0.65)" stroke-width="3" stroke-linecap="round"/>
+            <path class="adhes-line" d="M 275 210 Q 315 228 352 222" fill="none" stroke="rgba(200,180,155,0.6)" stroke-width="2.5" stroke-linecap="round" style="animation-delay:0.4s"/>
+            <path class="adhes-line" d="M 155 345 Q 135 375 120 400" fill="none" stroke="rgba(200,180,155,0.55)" stroke-width="2" stroke-linecap="round" style="animation-delay:0.7s"/>
+            <path class="adhes-line" d="M 265 345 Q 285 375 300 400" fill="none" stroke="rgba(200,180,155,0.5)" stroke-width="2" stroke-linecap="round" style="animation-delay:1s"/>
+            <path class="adhes-line" d="M 175 390 Q 195 420 210 440" fill="none" stroke="rgba(200,180,155,0.45)" stroke-width="1.5" stroke-linecap="round" style="animation-delay:1.3s"/>
+          </g>
+
+          <!-- Stage 5: Larger endometrioma -->
+          <g id="endometrioma-s5" style="display:none" class="anatomy-part" data-name="Endometrioma Avanzado" data-info="Quiste ovárico de mayor tamaño por endometriosis avanzada. Puede comprometer la reserva ovárica y requiere evaluación médica especializada.">
+            <ellipse cx="38" cy="178" rx="22" ry="17" fill="url(#cyst-grad)" stroke="#3a0008" stroke-width="2" opacity="1"/>
+            <ellipse cx="32" cy="173" rx="7" ry="5" fill="rgba(90,10,20,0.5)"/>
+          </g>
+
+          <!-- Stage 5: Heavy inflammation -->
+          <g id="inflam-s5" style="display:none">
+            <ellipse class="inflam-zone" cx="62" cy="215" rx="30" ry="22" fill="rgba(200,60,30,0.35)"/>
+            <ellipse class="inflam-zone" cx="350" cy="213" rx="28" ry="20" fill="rgba(200,60,30,0.3)" style="animation-delay:0.8s"/>
+            <ellipse class="inflam-zone" cx="178" cy="125" rx="22" ry="16" fill="rgba(200,60,30,0.28)" style="animation-delay:1.4s"/>
+            <ellipse class="inflam-zone" cx="210" cy="170" rx="70" ry="40" fill="rgba(180,50,30,0.12)" style="animation-delay:0.5s"/>
+          </g>
+
+          <!-- ── LABELS ── -->
+          <g id="layer-labels" font-family="'DM Sans',sans-serif">
+            <!-- Uterus label -->
+            <g class="svg-label-group" onclick="selectPart('layer-uterus')">
+              <line x1="210" y1="200" x2="300" y2="185" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="300" y="176" width="82" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="341" y="189" text-anchor="middle" fill="#f0d0d8" font-size="10" font-weight="500">Útero</text>
+            </g>
+            <!-- Endometrium label -->
+            <g class="svg-label-group" onclick="selectPart('layer-endometrium')">
+              <line x1="192" y1="250" x2="110" y2="275" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="50" y="267" width="90" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="95" y="280" text-anchor="middle" fill="#f0a8b8" font-size="10" font-weight="500">Endometrio</text>
+            </g>
+            <!-- Tubes label -->
+            <g class="svg-label-group" onclick="focusTubes()">
+              <line x1="100" y1="172" x2="125" y2="215" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="50" y="214" width="105" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="102" y="227" text-anchor="middle" fill="#f8d0d8" font-size="10" font-weight="500">Trompa de Falopio</text>
+            </g>
+            <!-- Ovary L label -->
+            <g class="svg-label-group" onclick="selectPart('layer-ovaries')">
+              <line x1="38" y1="155" x2="55" y2="120" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="32" y="108" width="62" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="63" y="121" text-anchor="middle" fill="#f8d8b8" font-size="10" font-weight="500">Ovario Izq.</text>
+            </g>
+            <!-- Ovary R label -->
+            <g class="svg-label-group" onclick="selectPart('layer-ovaries')">
+              <line x1="382" y1="155" x2="365" y2="120" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="328" y="108" width="62" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="359" y="121" text-anchor="middle" fill="#f8d8b8" font-size="10" font-weight="500">Ovario Der.</text>
+            </g>
+            <!-- Cervix label -->
+            <g class="svg-label-group" onclick="selectPart('layer-cervix')">
+              <line x1="210" y1="380" x2="310" y2="390" stroke="rgba(255,255,255,0.2)" stroke-width="0.8"/>
+              <rect x="308" y="382" width="88" height="18" rx="4" fill="rgba(20,18,32,0.7)"/>
+              <text x="352" y="395" text-anchor="middle" fill="#e0a0b0" font-size="10" font-weight="500">Cuello Uterino</text>
+            </g>
+          </g>
+
+          <!-- ── LESION LABELS (shown in stage 2+) ── -->
+          <g id="lesion-labels" style="display:none" font-family="'DM Sans',sans-serif">
+            <g class="svg-label-group">
+              <line x1="80" y1="200" x2="70" y2="240" stroke="rgba(220,80,60,0.4)" stroke-width="0.8"/>
+              <rect x="20" y="238" width="100" height="18" rx="4" fill="rgba(20,18,32,0.75)"/>
+              <text x="70" y="251" text-anchor="middle" fill="#e08878" font-size="9.5" font-weight="500">Lesión endometriosis</text>
+            </g>
+          </g>
+
+        </svg>
+      </div>
+
+      <!-- TOOLTIP -->
+      <div class="anatomy-tooltip" id="tooltip">
+        <strong id="tooltip-name"></strong>
+        <p id="tooltip-info"></p>
+      </div>
+    </div>
+
+    <!-- TIMELINE BAR -->
+    <div class="timeline-bar">
+      <span class="timeline-label">Etapas</span>
+      <div class="timeline-steps" id="timeline-steps"></div>
+      <button class="tl-nav-btn" onclick="prevStage()">← Anterior</button>
+      <button class="tl-nav-btn primary" onclick="nextStage()">Siguiente →</button>
+    </div>
+
+    <!-- COMPARE OVERLAY -->
+    <div class="compare-overlay" id="compare-overlay">
+      <button class="close-compare" onclick="toggleCompare()">✕ Cerrar comparación</button>
+      <div class="compare-grid">
+        <div class="compare-cell" onclick="setStage(0);toggleCompare()">
+          <span class="compare-badge" style="background:rgba(110,198,160,0.15);color:#6ec6a0;border:1px solid rgba(110,198,160,0.3)">Etapa 1</span>
+          <svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 145 240 Q 130 200 145 170 Q 160 140 210 135 Q 260 140 275 170 Q 290 200 275 240 Q 270 290 250 330 Q 235 355 210 360 Q 185 355 170 330 Q 150 290 145 240 Z" fill="#e07090" stroke="#a05060" stroke-width="2"/>
+            <path d="M 168 245 Q 158 210 170 185 Q 183 162 210 158 Q 237 162 250 185 Q 262 210 252 245 Q 248 290 233 325 Q 223 345 210 348 Q 197 345 187 325 Q 172 290 168 245 Z" fill="#c03050" opacity="0.9"/>
+            <path d="M 145 195 Q 110 175 50 148" fill="none" stroke="#f0b8c0" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 275 195 Q 310 175 380 148" fill="none" stroke="#f0b8c0" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="38" cy="168" rx="22" ry="16" fill="#f2c8a0" stroke="#c09060" stroke-width="1.5"/>
+            <ellipse cx="382" cy="168" rx="22" ry="16" fill="#f2c8a0" stroke="#c09060" stroke-width="1.5"/>
+          </svg>
+          <div class="compare-label"><strong>Anatomía Sana</strong><br>Sin lesiones visibles</div>
+        </div>
+        <div class="compare-cell" onclick="setStage(2);toggleCompare()">
+          <span class="compare-badge" style="background:rgba(220,100,60,0.12);color:#f0a080;border:1px solid rgba(220,100,60,0.25)">Etapa 3</span>
+          <svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 145 240 Q 130 200 145 170 Q 160 140 210 135 Q 260 140 275 170 Q 290 200 275 240 Q 270 290 250 330 Q 235 355 210 360 Q 185 355 170 330 Q 150 290 145 240 Z" fill="#d06080" stroke="#a05060" stroke-width="2"/>
+            <path d="M 168 245 Q 158 210 170 185 Q 183 162 210 158 Q 237 162 250 185 Q 262 210 252 245 Q 248 290 233 325 Q 223 345 210 348 Q 197 345 187 325 Q 172 290 168 245 Z" fill="#b02848" opacity="0.9"/>
+            <path d="M 145 195 Q 110 175 50 148" fill="none" stroke="#f0b8c0" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 275 195 Q 310 175 380 148" fill="none" stroke="#f0b8c0" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="38" cy="168" rx="22" ry="16" fill="#f2c8a0" stroke="#c09060" stroke-width="1.5"/>
+            <ellipse cx="382" cy="168" rx="22" ry="16" fill="#f2c8a0" stroke="#c09060" stroke-width="1.5"/>
+            <circle cx="72" cy="210" r="5" fill="#8b1a2a" opacity="0.9"/>
+            <circle cx="55" cy="175" r="4" fill="#7a1020" opacity="0.85"/>
+            <circle cx="345" cy="205" r="5" fill="#8b1a2a" opacity="0.85"/>
+            <circle cx="175" cy="130" r="4.5" fill="#8b1a2a" opacity="0.9"/>
+            <ellipse cx="72" cy="210" rx="20" ry="14" fill="rgba(210,70,40,0.3)"/>
+            <ellipse cx="345" cy="205" rx="18" ry="13" fill="rgba(210,70,40,0.28)"/>
+          </svg>
+          <div class="compare-label"><strong>Endometriosis Moderada</strong><br>Lesiones e inflamación</div>
+        </div>
+        <div class="compare-cell" onclick="setStage(4);toggleCompare()">
+          <span class="compare-badge" style="background:rgba(90,16,32,0.3);color:#d06070;border:1px solid rgba(90,16,32,0.5)">Etapa 5</span>
+          <svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 145 240 Q 130 200 145 170 Q 160 140 210 135 Q 260 140 275 170 Q 290 200 275 240 Q 270 290 250 330 Q 235 355 210 360 Q 185 355 170 330 Q 150 290 145 240 Z" fill="#b84060" stroke="#8a3050" stroke-width="2"/>
+            <path d="M 168 245 Q 158 210 170 185 Q 183 162 210 158 Q 237 162 250 185 Q 262 210 252 245 Q 248 290 233 325 Q 223 345 210 348 Q 197 345 187 325 Q 172 290 168 245 Z" fill="#901838" opacity="0.9"/>
+            <path d="M 145 195 Q 110 175 50 148" fill="none" stroke="#e8b0b8" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 275 195 Q 310 175 380 148" fill="none" stroke="#e8b0b8" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="38" cy="178" rx="22" ry="17" fill="#3a0010" stroke="#3a0008" stroke-width="2"/>
+            <ellipse cx="382" cy="168" rx="22" ry="16" fill="#e8c090" stroke="#c09060" stroke-width="1.5"/>
+            <circle cx="62" cy="212" r="7" fill="#4a0810" opacity="1"/>
+            <circle cx="44" cy="170" r="6" fill="#3a0408" opacity="0.95"/>
+            <circle cx="350" cy="210" r="7" fill="#4a0810" opacity="0.95"/>
+            <circle cx="178" cy="126" r="6" fill="#4a0810" opacity="1"/>
+            <path d="M 145 210 Q 105 230 65 225" fill="none" stroke="rgba(200,180,155,0.65)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 275 210 Q 315 228 352 222" fill="none" stroke="rgba(200,180,155,0.6)" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="62" cy="215" rx="28" ry="20" fill="rgba(200,60,30,0.3)"/>
+            <ellipse cx="350" cy="213" rx="26" ry="18" fill="rgba(200,60,30,0.28)"/>
+          </svg>
+          <div class="compare-label"><strong>Endometriosis Avanzada</strong><br>Adherencias y endometrioma</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ══ RIGHT PANEL ════════════════════════════════════════════ -->
+  <aside class="right-panel">
+
+    <!-- Stage info card -->
+    <div class="info-card" id="stage-info-card">
+      <div class="stage-badge healthy" id="stage-badge">Etapa 1 — Sana</div>
+      <h3 id="stage-title">Anatomía Sana</h3>
+      <p id="stage-description">En esta etapa se muestra una anatomía pélvica sin lesiones visibles de endometriosis. Las estructuras se encuentran en posición normal y con movilidad preservada.</p>
+    </div>
+
+    <!-- Indicators -->
+    <div class="info-card">
+      <div class="panel-section-title">Indicadores Visuales Educativos</div>
+      <div class="indicators" id="indicators">
+        <div class="indicator-row">
+          <span class="indicator-label">Inflamación</span>
+          <div class="indicator-bar"><div class="indicator-fill inflam" id="ind-inflam" style="width:0%"></div></div>
+          <span class="indicator-val" id="ind-inflam-val">0%</span>
+        </div>
+        <div class="indicator-row">
+          <span class="indicator-label">Lesiones</span>
+          <div class="indicator-bar"><div class="indicator-fill lesion" id="ind-lesion" style="width:0%"></div></div>
+          <span class="indicator-val" id="ind-lesion-val">0%</span>
+        </div>
+        <div class="indicator-row">
+          <span class="indicator-label">Adherencias</span>
+          <div class="indicator-bar"><div class="indicator-fill adhes" id="ind-adhes" style="width:0%"></div></div>
+          <span class="indicator-val" id="ind-adhes-val">0%</span>
+        </div>
+        <div class="indicator-row">
+          <span class="indicator-label">Compromiso</span>
+          <div class="indicator-bar"><div class="indicator-fill compro" id="ind-compro" style="width:0%"></div></div>
+          <span class="indicator-val" id="ind-compro-val">0%</span>
+        </div>
+      </div>
+      <p style="font-size:0.68rem;color:var(--text3);margin-top:10px;line-height:1.6">⚠️ Escala visual educativa. No representa un diagnóstico clínico real ni correlaciona con síntomas individuales.</p>
+    </div>
+
+    <!-- Selected part info -->
+    <div class="info-card" id="selected-part-card" style="display:none">
+      <div class="panel-section-title">Estructura Seleccionada</div>
+      <h3 id="selected-part-name">—</h3>
+      <p id="selected-part-info"></p>
+    </div>
+
+    <!-- Educational messages -->
+    <div class="info-card">
+      <div class="panel-section-title">Mensajes Educativos</div>
+      <div class="edu-bullets">
+        <div class="edu-bullet">La endometriosis puede presentarse con distintos grados de severidad.</div>
+        <div class="edu-bullet">Algunas personas tienen síntomas intensos con lesiones pequeñas.</div>
+        <div class="edu-bullet">Otras pueden tener lesiones extensas con pocos síntomas.</div>
+        <div class="edu-bullet">El diagnóstico debe ser orientado por profesionales de salud.</div>
+        <div class="edu-bullet">La detección oportuna puede mejorar la calidad de vida.</div>
+      </div>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="disclaimer-card">
+      <strong>⚕️ Aviso Importante</strong>
+      Esta simulación es una representación didáctica simplificada de la endometriosis. No reemplaza consulta médica, diagnóstico profesional, ecografía, resonancia, laparoscopia ni valoración ginecológica. La severidad y los síntomas varían ampliamente entre personas.
+    </div>
+
+  </aside>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════
+const stages = [
+  {
+    name: "Anatomía Sana",
+    short: "Sana",
+    badge: "Etapa 1 — Sana",
+    badgeClass: "healthy",
+    desc: "En esta etapa se muestra una anatomía pélvica sin lesiones visibles de endometriosis. Las estructuras se encuentran en posición normal, con movilidad preservada y funcionamiento anatómico adecuado.",
+    indicators: { inflam: 0, lesion: 0, adhes: 0, compro: 0 },
+    show: [],
+    hide: ["lesions-s2","inflam-s2","lesions-s3","inflam-s3","lesions-s4","adhes-s4","endometrioma-s4","lesions-s5","adhes-s5","endometrioma-s5","inflam-s5","lesion-labels"]
+  },
+  {
+    name: "Lesiones Iniciales",
+    short: "Inicio",
+    badge: "Etapa 2 — Leve",
+    badgeClass: "mild",
+    desc: "La endometriosis puede comenzar con pequeños implantes fuera del útero, especialmente en el peritoneo pélvico y cerca de los ovarios. Estos focos pueden generar inflamación local y síntomas variados.",
+    indicators: { inflam: 20, lesion: 25, adhes: 0, compro: 10 },
+    show: ["lesions-s2","inflam-s2","lesion-labels"],
+    hide: ["lesions-s3","inflam-s3","lesions-s4","adhes-s4","endometrioma-s4","lesions-s5","adhes-s5","endometrioma-s5","inflam-s5"]
+  },
+  {
+    name: "Inflamación",
+    short: "Moderada",
+    badge: "Etapa 3 — Moderada",
+    badgeClass: "moderate",
+    desc: "Con el tiempo, las lesiones pueden crecer y generar inflamación persistente en la pelvis. Las áreas afectadas pueden incluir ovarios, trompas y peritoneo. Esto puede contribuir a dolor pélvico crónico u otros síntomas.",
+    indicators: { inflam: 55, lesion: 50, adhes: 15, compro: 30 },
+    show: ["lesions-s2","lesions-s3","inflam-s3","lesion-labels"],
+    hide: ["inflam-s2","lesions-s4","adhes-s4","endometrioma-s4","lesions-s5","adhes-s5","endometrioma-s5","inflam-s5"]
+  },
+  {
+    name: "Adherencias",
+    short: "Avanzada",
+    badge: "Etapa 4 — Avanzada",
+    badgeClass: "severe",
+    desc: "La inflamación repetida puede favorecer la formación de adherencias (bandas de tejido cicatricial) que pueden unir estructuras pélvicas. También puede aparecer un endometrioma (quiste ovárico) asociado a la endometriosis.",
+    indicators: { inflam: 70, lesion: 70, adhes: 55, compro: 60 },
+    show: ["lesions-s4","adhes-s4","endometrioma-s4","lesion-labels"],
+    hide: ["lesions-s2","inflam-s2","lesions-s3","inflam-s3","lesions-s5","adhes-s5","endometrioma-s5","inflam-s5"]
+  },
+  {
+    name: "Endometriosis Avanzada",
+    short: "Severa",
+    badge: "Etapa 5 — Severa",
+    badgeClass: "advanced",
+    desc: "En casos avanzados, la endometriosis puede alterar significativamente la anatomía pélvica con múltiples lesiones, adherencias extensas y endometrioma evidente. La severidad y síntomas varían entre personas y siempre requieren valoración médica especializada.",
+    indicators: { inflam: 90, lesion: 90, adhes: 85, compro: 85 },
+    show: ["lesions-s5","adhes-s5","endometrioma-s5","inflam-s5","lesion-labels"],
+    hide: ["lesions-s2","inflam-s2","lesions-s3","inflam-s3","lesions-s4","adhes-s4","endometrioma-s4"]
+  }
+];
+
+const layers = [
+  { id: "layer-uterus", name: "Útero", color: "#e07090" },
+  { id: "layer-endometrium", name: "Endometrio", color: "#c03050" },
+  { id: "layer-cervix", name: "Cuello Uterino", color: "#d87090" },
+  { id: "layer-tubes", name: "Trompas de Falopio", color: "#f0b8c0" },
+  { id: "layer-ovaries", name: "Ovarios", color: "#f2c8a0" },
+  { id: "layer-ligaments", name: "Ligamentos", color: "#c09080" },
+  { id: "layer-peritoneum", name: "Peritoneo", color: "#c0a0b0" },
+  { id: "layer-labels", name: "Etiquetas", color: "#8090c0" }
+];
+
+const layerState = {};
+layers.forEach(l => { layerState[l.id] = true; });
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let currentStage = 0;
+let currentZoom = 1;
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let svgOffset = { x: 0, y: 0 };
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+function init() {
+  buildLayers();
+  buildTimeline();
+  setStage(0);
+  setupInteractions();
+}
+
+function buildLayers() {
+  const el = document.getElementById('layers-list');
+  layers.forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'layer-toggle active';
+    div.id = 'toggle-' + l.id;
+    div.innerHTML = `
+      <div class="layer-dot" style="background:${l.color}"></div>
+      <span class="layer-name">${l.name}</span>
+      <div class="toggle-switch"></div>
+    `;
+    div.addEventListener('click', () => toggleLayer(l.id, div));
+    el.appendChild(div);
+  });
+}
+
+function toggleLayer(id, el) {
+  layerState[id] = !layerState[id];
+  const svgEl = document.getElementById(id);
+  if (svgEl) svgEl.style.display = layerState[id] ? '' : 'none';
+  el.classList.toggle('active', layerState[id]);
+}
+
+function buildTimeline() {
+  const el = document.getElementById('timeline-steps');
+  stages.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'tl-step';
+    div.id = 'tl-step-' + i;
+    div.innerHTML = `
+      <div class="tl-dot-wrap">
+        ${i > 0 ? '<div class="tl-line" id="tl-line-' + i + '"></div>' : ''}
+        <div class="tl-dot"></div>
+        ${i < stages.length - 1 ? '<div class="tl-line" id="tl-line-r' + i + '"></div>' : ''}
+      </div>
+      <span class="tl-step-name">${s.short}</span>
+    `;
+    div.addEventListener('click', () => setStage(i));
+    el.appendChild(div);
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// STAGE
+// ══════════════════════════════════════════════════════════════
+function setStage(idx) {
+  currentStage = idx;
+  const s = stages[idx];
+
+  // update SVG layers
+  s.show.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = '';
+  });
+  s.hide.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+
+  // update timeline UI
+  stages.forEach((_, i) => {
+    const step = document.getElementById('tl-step-' + i);
+    if (!step) return;
+    step.classList.remove('active', 'done');
+    if (i === idx) step.classList.add('active');
+    else if (i < idx) step.classList.add('done');
+    // fill lines
+    const lineL = document.getElementById('tl-line-' + i);
+    const lineR = document.getElementById('tl-line-r' + i);
+    if (lineL) lineL.classList.toggle('filled', i <= idx);
+    if (lineR) lineR.classList.toggle('filled', i < idx);
+  });
+
+  // update right panel
+  document.getElementById('stage-badge').textContent = s.badge;
+  document.getElementById('stage-badge').className = 'stage-badge ' + s.badgeClass;
+  document.getElementById('stage-title').textContent = s.name;
+  document.getElementById('stage-description').textContent = s.desc;
+
+  // indicators
+  setIndicator('inflam', s.indicators.inflam);
+  setIndicator('lesion', s.indicators.lesion);
+  setIndicator('adhes', s.indicators.adhes);
+  setIndicator('compro', s.indicators.compro);
+}
+
+function setIndicator(name, pct) {
+  document.getElementById('ind-' + name).style.width = pct + '%';
+  document.getElementById('ind-' + name + '-val').textContent = pct + '%';
+}
+
+function nextStage() { if (currentStage < stages.length - 1) setStage(currentStage + 1); }
+function prevStage() { if (currentStage > 0) setStage(currentStage - 1); }
+
+// ══════════════════════════════════════════════════════════════
+// ZOOM & DRAG
+// ══════════════════════════════════════════════════════════════
+function applyTransform() {
+  const w = document.getElementById('svg-wrapper');
+  w.style.transform = `translate(${svgOffset.x}px, ${svgOffset.y}px) scale(${currentZoom})`;
+}
+
+function doZoom(factor) {
+  currentZoom = Math.max(0.5, Math.min(3, currentZoom * factor));
+  applyTransform();
+}
+
+function resetView() {
+  currentZoom = 1; svgOffset = { x: 0, y: 0 }; applyTransform();
+}
+
+function setupInteractions() {
+  const area = document.getElementById('canvas-area');
+
+  // Mouse drag
+  area.addEventListener('mousedown', e => {
+    isDragging = true;
+    dragStart = { x: e.clientX - svgOffset.x, y: e.clientY - svgOffset.y };
+  });
+  document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    svgOffset.x = e.clientX - dragStart.x;
+    svgOffset.y = e.clientY - dragStart.y;
+    applyTransform();
+  });
+  document.addEventListener('mouseup', () => { isDragging = false; });
+
+  // Wheel zoom
+  area.addEventListener('wheel', e => {
+    e.preventDefault();
+    doZoom(e.deltaY < 0 ? 1.1 : 0.91);
+  }, { passive: false });
+
+  // Touch drag
+  let lastTouch = null;
+  area.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+  }, { passive: true });
+  area.addEventListener('touchmove', e => {
+    if (e.touches.length === 1 && lastTouch) {
+      const dx = e.touches[0].clientX - lastTouch.x;
+      const dy = e.touches[0].clientY - lastTouch.y;
+      svgOffset.x += dx; svgOffset.y += dy;
+      lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      applyTransform();
+    }
+  }, { passive: true });
+  area.addEventListener('touchend', () => { lastTouch = null; });
+
+  // Click on anatomy parts
+  document.querySelectorAll('.anatomy-part').forEach(el => {
+    el.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const name = this.dataset.name;
+      const info = this.dataset.info;
+      if (name && info) showSelectedPart(name, info, this);
+    });
+    el.addEventListener('mouseenter', function(e) {
+      showTooltip(this.dataset.name, this.dataset.info, e);
+    });
+    el.addEventListener('mouseleave', hideTooltip);
+    el.addEventListener('mousemove', moveTooltip);
+  });
+
+  area.addEventListener('click', () => {
+    hideSelectedPart();
+  });
+}
+
+// ══════════════════════════════════════════════════════════════
+// TOOLTIP
+// ══════════════════════════════════════════════════════════════
+const tooltip = document.getElementById('tooltip');
+function showTooltip(name, info, e) {
+  if (!name) return;
+  document.getElementById('tooltip-name').textContent = name;
+  document.getElementById('tooltip-info').textContent = info;
+  tooltip.classList.add('visible');
+  moveTooltip(e);
+}
+function moveTooltip(e) {
+  const area = document.getElementById('canvas-area').getBoundingClientRect();
+  let x = e.clientX - area.left + 14;
+  let y = e.clientY - area.top - 20;
+  if (x + 210 > area.width) x = e.clientX - area.left - 220;
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = y + 'px';
+}
+function hideTooltip() { tooltip.classList.remove('visible'); }
+
+// ══════════════════════════════════════════════════════════════
+// SELECTED PART
+// ══════════════════════════════════════════════════════════════
+function showSelectedPart(name, info, el) {
+  document.querySelectorAll('.anatomy-part').forEach(p => p.classList.remove('selected'));
+  if (el) el.classList.add('selected');
+  document.getElementById('selected-part-name').textContent = name;
+  document.getElementById('selected-part-info').textContent = info;
+  document.getElementById('selected-part-card').style.display = 'block';
+}
+function hideSelectedPart() {
+  document.querySelectorAll('.anatomy-part').forEach(p => p.classList.remove('selected'));
+  document.getElementById('selected-part-card').style.display = 'none';
+}
+function selectPart(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    showSelectedPart(el.dataset.name || '', el.dataset.info || '', el);
+  }
+}
+function focusTubes() { selectPart('layer-tubes'); }
+
+// ══════════════════════════════════════════════════════════════
+// MODES
+// ══════════════════════════════════════════════════════════════
+function setMode(m) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mode-' + m).classList.add('active');
+  if (m === 'educativo') {
+    setStage(0);
+    // auto-advance hint
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// COMPARE
+// ══════════════════════════════════════════════════════════════
+function toggleCompare() {
+  const ov = document.getElementById('compare-overlay');
+  ov.classList.toggle('show');
+}
+
+// ══════════════════════════════════════════════════════════════
+// START
+// ══════════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
